@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+  {% block content %}
+<h1>Entertainment news</h1>
+   {% if allnews %}
+
+     {% for news in allnews %}
+
+        <div class="card mb-3" style="width=10rem;">
+            <img src="{{ news.image.url }}" style="height:32rem; width=10rem;" class="card-img-top" alt="...">
+            <div class="card-body">
+                <h5 class="card-title">{{ news.name }}</h5>
+                <h4 class="card-text">{{  news.category }}</h4>
+                <p class="cart-text mt-1">{{ news.created_at }}</p>
+                <a href="{% url 'news' news.id %}" class="btn btn-primary btn-lg active" role="button" aria-pressed="true">More Info>></a>
+
+            </div>
+        </div>
+        {% endfor %}
+
+     {% else %}
+        <p>-- no news found in database----</p>
+
+     {% endif %}
+
+
+
+
+    {% endblock %}

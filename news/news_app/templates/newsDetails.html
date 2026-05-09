@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!--nav opening -->
+    <nav  class="navbar navbar-expand-lg navbar-#F0FFFF bg-#F0FFFF">
+        <div class="logo">
+              <a href="{% url 'allnews' %}" style="text-decoration:none;color:black" >
+                  <div class="container">𝐍三𝐖𝐒𝐈𝐕三</div>
+              </a>
+        </div>
+              <div class="collapse navbar-collapse" id="navbarNavDropdown">
+                <UL class="navbar-nav">
+                  <li class="nav-item active">
+                    <a class="nav-link" href="{% url 'allnews' %}">Home<span class="sr-only"></span></a>
+                  </li>
+<!--all categories dropdown -->
+
+                      <div class="collapse navbar-collapse" id="navbarNavDarkDropdown">
+                      <ul class="navbar-nav">
+                        <li class="nav-item dropdown">
+                          <a class="nav-link dropdown" href="#" id="navbarDarkDropdownMenuLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            All Categories
+                          </a>
+                          <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="navbarDarkDropdownMenuLink">
+                             {% for category in categories %}
+                              <a class="nav-link" href="{% url 'allnews' %}?category={{ category.name }}">
+                            <li class="dropdown-item">{{ category.name }}</li>
+                              </a>
+                              {% endfor %}
+                          </ul>
+                        </li>
+                      </ul>
+
+</li>
+</div>
+
+<!--all categories dropdown-->
+
+
+  </UL>
+
+
+
+            <!--       </li>
+                     <li class="nav-item">
+                    <a class="nav-link" href="#">Sports</a>
+                  </li>
+                     <li class="nav-item">
+                    <a class="nav-link" href="#">Lifestyle</a>
+                  </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#">Business</a>
+                  </li>
+                    <li class="nav-item">
+                    <a class="nav-link" href="#">Health</a>
+                    </li>
+                  <li class="nav-item">
+                    <a class="nav-link" href="#">Entertainment</a>
+                  </li>
+              </div>  !-->
+        {% if user.is_authenticated %}
+      <li class="nav-item">
+         <a href="javascript:{document.getElementById('logout').submit()}" class="nav-link">
+             <i class="fas fa-sign-out-alt"></i>Logout
+         </a>
+          <form action="{% url 'logout' %}"  method="post" id="logout">
+              {% csrf_token %}
+              <input type="hidden">
+
+          </form>
+       </li>
+      {% else %}
+      <div class = 'nav-item'>
+        <a href="{% url 'register' %}" class="btn btn-success m-1">Register</a>
+      </div>
+
+      <div class="nav-item">
+        <a href ="{% url 'login' %}" class="btn btn-primary m-1">Login</a>
+      </div>
+
+      {% endif %}
+          <div style="margin-left:auto;">
+             <form class="input-group" role="search" action="{% url 'search' %}" method="get" style="float-end;width:300px">
+              <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search" name="query" >
+              <button class="btn btn-outline-success my-2 my-sm-0" type="submit" >Search</button>
+            </form>
+           </div>
+    </nav>
+
+<!--nav closing-->
+<div class="card">
+    <div>
+    <a href="{% url 'allnews' %}" class="btn btn-danger btn-lg active" role="button" aria-pressed="true">Back</a>
+    <div class="d-flex flex-row justify-content-between">
+        <div class="card mb-3" style="max-width: 1000px; height:1500px">
+
+            <img src="{{ eachnews.image.url }}" style="height:32rem; width=10rem;" class="card-img-top" alt="...">
+            <div class="card-body">
+
+                <h5 class="card-title" style="font-size:30px"><b>{{ eachnews.name }}</b></h5>
+                <h4 class="card-text"><b>{{ eachnews.category }}</b></h4>
+                <span class="badge bg-danger"><i>{{ eachnews.subcategory }}</i></span>
+                <p class="card-text" style="font-size:20px">{{ eachnews.description }}</p>
+                <p class="cart-text mt-1">{{ eachnews.created_at }}</p>
+
+            </div>
+        </div>
+
+        <!--categories list group-->
+          <div class="card" style="width:400px;height:400px;margin-right:20px">
+        <ul class="list-group">
+            <a href="{% url 'allnews' %}" class="list-group-item">
+                <div class="list-group-item active" aria-current="true">main news page</div>
+            </a>
+            {% for category in categories %}
+            <a href="{% url 'allnews' %}?category={{ category.name }}">
+                <li class="list-group-item">{{ category.name }}</li>
+            </a>
+            {% endfor %}
+        </ul>
+         <!--categories list group-->
+
+    </div>
+    </div>
+    <div>
+    <a href="{% url 'updatenews' eachnews.id %}" class="btn btn-success btn-lg active" role="button"
+       aria-pressed="true">Update</a>
+    <a href="{% url 'deletenews' eachnews.id %}" class="btn btn-danger btn-lg active" role="button" aria-pressed="true">Delete</a>
+    </div>
+    </div>
+
+</div>
+
+
+
+
+
+
+
+<!-- --------------------------------------------------------------------------------------------------------------!-->
+<!-- PAGINATION !-->
+<div class='row = m-5'>
+    <div class="col-md-12 m-3">
+        {% if allnews.has_other_pages %}
+
+        <ul class="pagination">
+            {% if allnews.has_previous %}
+
+            <li class="page-item">
+                <a href="?page={{ allnews.previous_page_number }}"><span class="page-link">Previous</span></a>
+            </li>
+
+            {% else %}
+            <li class="page-item disabled">
+                <a href="?page={{ allnews.paginator.number_pages }}}" class="page-link">&laquo;</a>
+
+            </li>
+
+            {% endif %}
+
+
+            <!-- open number paginator -->
+
+            {% for i in allnews.paginator.page_range %}
+            {% if allnews.number == i %}
+            <li class="page-item active">
+                <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+            </li>
+            {% else %}
+            <li class="page-item">
+                <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+            </li>
+
+            {% endif %}
+            {% endfor %}
+
+
+            <!-- close number pagination-->
+
+
+            {% if allnews.has_next %}
+
+            <li class="page-item">
+                <a href="?page={{ allnews.next_page_number }}"><span class="page-link">Next</span></a>
+            </li>
+
+            {% else %}
+            <li class="page-item disabled">
+                <a href="?page={{ allnews.paginator.number_pages }}}" class="page-link">&raquo;</a>
+
+            </li>
+
+            {% endif %}
+
+        </ul>
+        {% endif %}
+    </div>
+
+</div>
+<!-- PAGINATION !-->
+<!-- --------------------------------------------------------------------------------------------------------------!-->
+
+
+{% endblock %}
